@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- JS is running: hide the pre-rendered crawler copy in #root before first paint (React replaces it) -->
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
     <!-- per-page title / description / canonical / og:* are rewritten for every route at build time (vite.config.js → staticPages) -->
     <title>Samarth Pal — Co-founder &amp; CTO, DaemonHive Technologies</title>
     <meta name="title" content="Samarth Pal — Co-founder &amp; CTO, DaemonHive Technologies" />
@@ -61,6 +65,19 @@
         background: #0b0b0c;
         color: #ecebe6;
         margin: 0;
+      }
+      /* pre-rendered page content (scripts/static-pages.js): for crawlers and no-JS visitors only */
+      .js [data-prerender] {
+        display: none;
+      }
+      [data-prerender] {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 64px 20px;
+        font: 16px/1.7 ui-monospace, Menlo, monospace;
+      }
+      [data-prerender] a {
+        color: #ffb21a;
       }
     </style>
   </head>

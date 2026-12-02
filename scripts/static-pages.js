@@ -8,6 +8,8 @@
  * React (BrowserRouter) then takes over in the browser as usual.
  *
  * Also:
+ *  - writes each page's real text and links into its #root (pre-rendered content), so the
+ *    pages can be discovered and indexed without JavaScript; React replaces it on load
  *  - adds schema.org JSON-LD (Person, Organization, WebSite, ProfilePage) to every page
  *  - build/404.html: the same app shell (React shows the 404 page), marked noindex
  *  - build/sitemap.xml: every route, generated from the same list
@@ -22,21 +24,95 @@ export const SITE = 'https://samarthpal.github.io'
 const esc = value =>
   String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/** Every indexable route, with the meta it should ship. Keep in sync with src/pages/routes.jsx. */
+// ── pre-rendered page content ────────────────────────────────────────────────
+// Real text + plain <a href> links written into each page's #root, so crawlers that don't run
+// JavaScript (and Google's first pass, before it renders) see unique content and can discover
+// every case study. React replaces it on load; index.html hides it the moment JS starts, so
+// visitors never see it. It carries the same information the app shows, nothing extra.
+
+const workUrl = w => `/work/${w.slug}/`
+const list = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`
+
+function homeBody(profile) {
+  const work = profile.work
+    .map(w => `<a href="${workUrl(w)}">${esc(w.name)}</a>: ${esc(w.industry)}. ${esc(w.summary)}`)
+  const experience = profile.experience.map(x => `<strong>${esc(x.title)}</strong>, ${esc(x.org)}. ${esc(x.detail)}`)
+  const skills = profile.skills.map(g => `<strong>${esc(g.group)}:</strong> ${esc(g.items.map(i => i.name).join(', '))}`)
+  const socials = profile.socials.map(s => `<a href="${s.url}" rel="me">${esc(s.label)}</a>`).join(' · ')
+  return `
+      <main data-prerender>
+        <h1>${esc(profile.shortName)}</h1>
+        <p>${esc(profile.role)} at <a href="${profile.companyUrl}">${esc(profile.company)}</a> · ${esc(profile.location)}</p>
+        <p>${esc(profile.tagline)}</p>
+        <h2>About</h2>
+        ${profile.bio.map(p => `<p>${esc(p)}</p>`).join('')}
+        <h2>Selected work</h2>
+        ${list(work)}
+        <h2>Experience</h2>
+        ${list(experience)}
+        <h2>Toolbox</h2>
+        ${list(skills)}
+        <h2>Contact</h2>
+        <p><a href="mailto:${profile.contact.email}">${esc(profile.contact.email)}</a> · ${socials}</p>
+        <p><a href="/resume.pdf">Resume (PDF)</a> · <a href="/playground/">Lab</a></p>
+      </main>`
+}
+
+function workBody(profile, w) {
+  const others = profile.work.filter(o => o.slug !== w.slug).map(o => `<a href="${workUrl(o)}">${esc(o.name)}</a>`)
+  return `
+      <main data-prerender>
+        <p><a href="/">${esc(profile.shortName)}</a> · ${esc(profile.role)}, ${esc(profile.company)}</p>
+        <h1>${esc(w.name)}</h1>
+        <p>${esc(w.summary)}</p>
+        <p>Client: ${esc(w.client)} · Industry: ${esc(w.industry)} · Status: ${esc(w.status)} · ${esc(w.company)}</p>
+        <h2>The challenge</h2>
+        <p>${esc(w.challenge)}</p>
+        <h2>What we built</h2>
+        <p>${esc(w.solution)}</p>
+        ${w.modules?.length ? `<h2>Modules</h2>${list(w.modules.map(esc))}` : ''}
+        <h2>Stack</h2>
+        <p>${esc(w.stack.join(', '))}</p>
+        ${w.url ? `<p><a href="${w.url}">Visit the live site</a></p>` : ''}
+        <h2>More case studies</h2>
+        ${list(others)}
+      </main>`
+}
+
+function labBody(profile) {
+  return `
+      <main data-prerender>
+        <p><a href="/">${esc(profile.shortName)}</a></p>
+        <h1>The lab</h1>
+        <p>Small interactive toys built with Canvas 2D and JavaScript by ${esc(profile.shortName)}.</p>
+        ${list([
+          '<strong>ASCII Studio</strong>: renders a photo as ASCII, pixel art or a photo, with your own image.',
+          '<strong>Bug Squash</strong>: a 30-second 8-bit game with synthesized sound.',
+          '<strong>Terminal</strong>: the whole portfolio as a command line.'
+        ])}
+      </main>`
+}
+
+/** Puts pre-rendered content inside <div id="root"> (React's createRoot replaces it). */
+const withBody = (html, body) => html.replace('<div id="root"></div>', `<div id="root">${body}\n    </div>`)
+
+/** Every indexable route, with the meta and content it should ship. Keep in sync with src/pages/routes.jsx. */
 export function pagesFrom(profile) {
   return [
-    { route: '/', priority: '1.0' }, // keeps index.html's own meta
+    { route: '/', priority: '1.0', body: homeBody(profile) }, // keeps index.html's own meta
     {
       route: '/playground/',
       priority: '0.5',
       title: `Lab — ${profile.shortName}`,
-      description: `ASCII Studio, Bug Squash and a portfolio terminal: small toys by ${profile.shortName}.`
+      description: `ASCII Studio, Bug Squash and a portfolio terminal: small toys by ${profile.shortName}.`,
+      body: labBody(profile)
     },
     ...profile.work.map(w => ({
-      route: `/work/${w.slug}/`,
+      route: workUrl(w),
       priority: '0.8',
       title: `${w.name} — ${profile.shortName}`,
-      description: `${w.summary} A ${w.company} case study.`
+      description: `${w.summary} A ${w.company} case study.`,
+      body: workBody(profile, w)
     }))
   ]
 }
@@ -159,16 +235,18 @@ export default function staticPages({ outDir, profilePath }) {
       const shell = fs
         .readFileSync(path.join(outDir, 'index.html'), 'utf8')
         .replace('</head>', `    ${structuredData(profile, photoUrl)}\n  </head>`)
-      // home only: the hero photo is an <img> above the fold, so fetch it early
-      const preload = photoPath ? `    <link rel="preload" as="image" href="${photoPath}" fetchpriority="high" />\n  </head>` : '</head>'
-      fs.writeFileSync(path.join(outDir, 'index.html'), shell.replace('</head>', preload))
       const pages = pagesFrom(profile)
+      const home = pages.find(p => p.route === '/')
+
+      // home: the hero photo is an <img> above the fold, so fetch it early
+      const preload = photoPath ? `    <link rel="preload" as="image" href="${photoPath}" fetchpriority="high" />\n  </head>` : '</head>'
+      fs.writeFileSync(path.join(outDir, 'index.html'), withBody(shell.replace('</head>', preload), home.body))
 
       for (const page of pages) {
         if (page.route === '/') continue
         const dir = path.join(outDir, page.route)
         fs.mkdirSync(dir, { recursive: true })
-        fs.writeFileSync(path.join(dir, 'index.html'), withMeta(shell, { ...page, url: SITE + page.route }))
+        fs.writeFileSync(path.join(dir, 'index.html'), withBody(withMeta(shell, { ...page, url: SITE + page.route }), page.body))
       }
 
       // Unknown URLs: GitHub Pages serves 404.html (status 404). Same app → React shows the 404 page.
