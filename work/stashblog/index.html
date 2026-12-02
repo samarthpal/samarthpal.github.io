@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- JS is running: hide the pre-rendered crawler copy in #root before first paint (React replaces it) -->
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
     <!-- per-page title / description / canonical / og:* are rewritten for every route at build time (vite.config.js → staticPages) -->
     <title>StashBlog — Samarth Pal</title>
     <meta name="title" content="StashBlog — Samarth Pal" />
@@ -62,15 +66,45 @@
         color: #ecebe6;
         margin: 0;
       }
+      /* pre-rendered page content (scripts/static-pages.js): for crawlers and no-JS visitors only */
+      .js [data-prerender] {
+        display: none;
+      }
+      [data-prerender] {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 64px 20px;
+        font: 16px/1.7 ui-monospace, Menlo, monospace;
+      }
+      [data-prerender] a {
+        color: #ffb21a;
+      }
     </style>
     <script type="module" crossorigin src="/assets/index-B8p4rzO-.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/react-JPOfYDPE.js">
     <link rel="modulepreload" crossorigin href="/assets/motion-3rmHQhkn.js">
     <link rel="stylesheet" crossorigin href="/assets/index-C44HB07Q.css">
-      <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfilePage","@id":"https://samarthpal.github.io/#profile","url":"https://samarthpal.github.io/","name":"Samarth Pal — Co-founder & CTO, DaemonHive Technologies","mainEntity":{"@id":"https://samarthpal.github.io/#person"},"dateModified":"2026-11-25T20:14:54.900Z"},{"@type":"Person","@id":"https://samarthpal.github.io/#person","name":"Samarth Kumar Pal","alternateName":"Samarth Pal","givenName":"Samarth","familyName":"Pal","url":"https://samarthpal.github.io/","image":"https://samarthpal.github.io/assets/samarth-pal-ChMHvrxr.jpeg","jobTitle":"Co-founder & CTO","description":"Full-stack engineer, co-founder and CTO of DaemonHive Technologies. I design, build and run production web platforms end to end: React front-ends, Node.js/Express APIs, MongoDB data layers and the AWS, Nginx and Cloudflare infrastructure underneath. I've shipped SaaS, marketplace, e-commerce, real-estate investment and community products, and I care about small bundles, readable code and on-time delivery.","worksFor":{"@id":"https://samarthpal.github.io/#daemonhive"},"email":"mailto:palsamarth02@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Moradabad","addressRegion":"Uttar Pradesh","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Dehradun Institute of Technology"},"knowsAbout":["JavaScript","React","Node.js","Express","REST APIs","MongoDB","AWS","Git & GitHub"],"sameAs":["https://www.linkedin.com/in/samarthpal/","https://github.com/samarthpal","https://www.instagram.com/samarth_pal_02/","https://www.facebook.com/samarth.pal.77"]},{"@type":"Organization","@id":"https://samarthpal.github.io/#daemonhive","name":"DaemonHive Technologies","url":"https://daemonhive.com","logo":"https://daemonhive.com/logo.png","founder":{"@id":"https://samarthpal.github.io/#person"}},{"@type":"WebSite","@id":"https://samarthpal.github.io/#website","url":"https://samarthpal.github.io/","name":"Samarth Pal","alternateName":["Samarth Kumar Pal","Samarth Pal — Portfolio"],"publisher":{"@id":"https://samarthpal.github.io/#person"}}]}</script>
+      <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfilePage","@id":"https://samarthpal.github.io/#profile","url":"https://samarthpal.github.io/","name":"Samarth Pal — Co-founder & CTO, DaemonHive Technologies","mainEntity":{"@id":"https://samarthpal.github.io/#person"},"dateModified":"2026-12-02T10:04:50.167Z"},{"@type":"Person","@id":"https://samarthpal.github.io/#person","name":"Samarth Kumar Pal","alternateName":"Samarth Pal","givenName":"Samarth","familyName":"Pal","url":"https://samarthpal.github.io/","image":"https://samarthpal.github.io/assets/samarth-pal-ChMHvrxr.jpeg","jobTitle":"Co-founder & CTO","description":"Full-stack engineer, co-founder and CTO of DaemonHive Technologies. I design, build and run production web platforms end to end: React front-ends, Node.js/Express APIs, MongoDB data layers and the AWS, Nginx and Cloudflare infrastructure underneath. I've shipped SaaS, marketplace, e-commerce, real-estate investment and community products, and I care about small bundles, readable code and on-time delivery.","worksFor":{"@id":"https://samarthpal.github.io/#daemonhive"},"email":"mailto:palsamarth02@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Moradabad","addressRegion":"Uttar Pradesh","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Dehradun Institute of Technology"},"knowsAbout":["JavaScript","React","Node.js","Express","REST APIs","MongoDB","AWS","Git & GitHub"],"sameAs":["https://www.linkedin.com/in/samarthpal/","https://github.com/samarthpal","https://www.instagram.com/samarth_pal_02/","https://www.facebook.com/samarth.pal.77"]},{"@type":"Organization","@id":"https://samarthpal.github.io/#daemonhive","name":"DaemonHive Technologies","url":"https://daemonhive.com","logo":"https://daemonhive.com/logo.png","founder":{"@id":"https://samarthpal.github.io/#person"}},{"@type":"WebSite","@id":"https://samarthpal.github.io/#website","url":"https://samarthpal.github.io/","name":"Samarth Pal","alternateName":["Samarth Kumar Pal","Samarth Pal — Portfolio"],"publisher":{"@id":"https://samarthpal.github.io/#person"}}]}</script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main data-prerender>
+        <p><a href="/">Samarth Pal</a> · Co-founder &amp; CTO, DaemonHive Technologies</p>
+        <h1>StashBlog</h1>
+        <p>A SaaS website builder that lets businesses showcase products and run a catalogue without writing code.</p>
+        <p>Client: DaemonHive (internal product) · Industry: SaaS · Status: Ongoing · DaemonHive Technologies</p>
+        <h2>The challenge</h2>
+        <p>Many businesses needed a simple way to create and manage professional websites without technical knowledge.</p>
+        <h2>What we built</h2>
+        <p>DaemonHive developed a scalable SaaS platform with an easy dashboard where businesses manage products, catalogues and their online presence. Garima International, an export business, runs its product catalogue on it.</p>
+        <h2>Modules</h2><ul><li>Business dashboard</li><li>Product catalogue</li><li>Hosted storefronts</li><li>Transactional email</li></ul>
+        <h2>Stack</h2>
+        <p>Node.js, React, Express, MongoDB, Redux, AWS SES/SNS, Handlebars</p>
+        <p><a href="https://stashblog.com">Visit the live site</a></p>
+        <h2>More case studies</h2>
+        <ul><li><a href="/work/local-wallah/">Local Wallah</a></li><li><a href="/work/merry-aura/">Merry Aura</a></li><li><a href="/work/suvion/">Suvion Builders &amp; Estate</a></li><li><a href="/work/urns-of-dignity/">Urns of Dignity</a></li><li><a href="/work/mopwna-cling/">Mopwna Cling</a></li><li><a href="/work/bcn/">BCN — Brahmin Community Network</a></li><li><a href="/work/yourganicx/">Yourganicx Nutrition</a></li><li><a href="/work/zilliondines/">ZillionDines</a></li><li><a href="/work/headless-spas/">Headless SPAS</a></li><li><a href="/work/joahquin-connect/">Joahquin Connect</a></li></ul>
+      </main>
+    </div>
     <noscript>
       <p style="font-family: monospace; padding: 24px">
         Samarth Kumar Pal — Co-founder &amp; CTO, DaemonHive Technologies. This site needs JavaScript for its interactive parts.
